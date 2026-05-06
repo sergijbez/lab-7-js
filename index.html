@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Лабораторна робота №7 - Style</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f0f0f0; margin: 0; padding: 20px; }
+        .container { background-color: white; padding: 20px; border: 1px solid #ccc; margin-bottom: 30px; }
+        h2 { border-bottom: 2px solid #333; padding-bottom: 5px; }
+
+        /* ЗАВДАННЯ 1 */
+        #block1 {
+            width: 250px;
+            height: 250px;
+            background-color: red;
+            border: 10px solid darkblue;
+            margin-bottom: 10px;
+        }
+
+        /* ЗАВДАННЯ 2 */
+        #task2-bg {
+            background-color: darkblue;
+            padding: 20px;
+            text-align: center;
+        }
+        #task2-bg table {
+            margin: 0 auto;
+        }
+        #task2-bg img {
+            width: 200px;
+            height: 200px;
+            padding: 5px;
+        }
+        #pic1 { border: 50px outset #ffA089; }
+        #pic2 { border: 50px outset #89ffA0; }
+        .control-btn { margin-top: 10px; padding: 5px 15px; font-size: 14px; }
+
+        /* ЗАВДАННЯ 3 */
+        #layer-bottom {
+            width: 50vw;
+            height: 500px;
+            background: url('https://images.unsplash.com/photo-1444464666168-49b626f49cb9?w=800') center/cover no-repeat;
+            position: relative;
+            border: 1px solid black;
+        }
+        #layer-top {
+            width: 60px;
+            height: 60px;
+            background: url('https://cdn-icons-png.flaticon.com/512/3135/3135693.png') center/contain no-repeat;
+            position: absolute;
+            top: 0px;
+            left: 0px;
+        }
+    </style>
+    <script>
+        // --- ЗАВДАННЯ 1 ---
+        var colorState = 0;
+        function changeColor() {
+            var block = document.getElementById("block1");
+            var btn = document.getElementById("btn1");
+            if (colorState == 0) {
+                block.style.backgroundColor = "lightblue";
+                btn.value = "Змінити на червоний";
+                colorState = 1;
+            } else {
+                block.style.backgroundColor = "red";
+                btn.value = "Змінити на блакитний";
+                colorState = 0;
+            }
+        }
+
+        // --- ЗАВДАННЯ 2 ---
+        function hideShowImg(num) {
+            var image = document.getElementById("pic" + num);
+            var button = document.getElementById("btn-pic" + num);
+            
+            if (image.style.display == "none") {
+                image.style.display = "block";
+                button.value = "Сховай мене";
+            } else {
+                image.style.display = "none";
+                button.value = "Покажи мене";
+            }
+        }
+
+        // --- ЗАВДАННЯ 3 ---
+        var moveInterval;
+        var x = 0;
+        var y = 0;
+        var moveStep = 2;
+        var currentDir = "down";
+        var nextTurnX = 0;
+
+        function startSnakeMove() {
+            clearInterval(moveInterval);
+            moveInterval = setInterval(stepMove, 10);
+        }
+
+        function stepMove() {
+            var parent = document.getElementById("layer-bottom");
+            var child = document.getElementById("layer-top");
+            
+            var limitX = parent.clientWidth - child.clientWidth;
+            var limitY = parent.clientHeight - child.clientHeight;
+            var objWidth = child.clientWidth;
+
+            if (x >= limitX && (currentDir == "right" || currentDir == "right_up")) {
+                clearInterval(moveInterval);
+                return;
+            }
+
+            if (currentDir == "down") {
+                y += moveStep;
+                if (y >= limitY) {
+                    y = limitY;
+                    nextTurnX = x + objWidth;
+                    currentDir = "right";
+                }
+            } else if (currentDir == "right") {
+                x += moveStep;
+                if (x >= nextTurnX) {
+                    x = nextTurnX;
+                    currentDir = "up";
+                }
+            } else if (currentDir == "up") {
+                y -= moveStep;
+                if (y <= 0) {
+                    y = 0;
+                    nextTurnX = x + objWidth;
+                    currentDir = "right_up";
+                }
+            } else if (currentDir == "right_up") {
+                x += moveStep;
+                if (x >= nextTurnX) {
+                    x = nextTurnX;
+                    currentDir = "down";
+                }
+            }
+
+            child.style.left = x + "px";
+            child.style.top = y + "px";
+        }
+    </script>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Завдання 1: Зміна кольору</h2>
+        <div id="block1"></div>
+        <input type="button" id="btn1" value="Змінити на блакитний" onclick="changeColor()">
+    </div>
+
+    <div class="container">
+        <h2>Завдання 2: Приховування елементів</h2>
+        <div id="task2-bg">
+            <table>
+                <tr>
+                    <td><img id="pic1" src="https://images.unsplash.com/photo-1506744626753-1fa44f4a3628?w=400" alt="Landscape 1"></td>
+                    <td><img id="pic2" src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=400" alt="Landscape 2"></td>
+                </tr>
+                <tr>
+                    <td><input type="button" id="btn-pic1" class="control-btn" value="Сховай мене" onclick="hideShowImg(1)"></td>
+                    <td><input type="button" id="btn-pic2" class="control-btn" value="Сховай мене" onclick="hideShowImg(2)"></td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2>Завдання 3: Рух "змійкою"</h2>
+        <input type="button" value="Запустити рух" onclick="startSnakeMove()" style="margin-bottom: 15px;">
+        <div id="layer-bottom">
+            <div id="layer-top"></div>
+        </div>
+    </div>
+
+</body>
+</html>
